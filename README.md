@@ -1,2 +1,53 @@
-# Shil-Bioinformatics-Research-Suite
-Shil Bioinformatics Research Suite — browser-based livestock genomics, quantitative genetics and reproducibility tools. https://shilbioinformatics.in/
+# Shil Bioinformatics Research Suite 2.1
+
+[Open the portal](https://shilbioinformatics.in/) · [Analysis studio](https://shilbioinformatics.in/studio.html#grm) · [Benchmark report](https://shilbioinformatics.in/benchmark.html)
+
+A static research and teaching portal for livestock genomics and quantitative genetics. Its 15 analysis tools run in the browser. The resource catalogue also links to external software and research archives. Those projects are separate and retain their own terms.
+
+## Run locally
+
+With Python 3, run the following from the repository root.
+
+    python -m http.server 8080 --bind 127.0.0.1 --directory dist
+
+Open http://127.0.0.1:8080/studio.html in a modern browser. No installation or account is needed for the calculator logic. External links require connectivity.
+
+## Input and output
+
+Each tool loads synthetic data. Replace it with unquoted CSV or TSV without a header and use unique identifiers. Do not use sensitive data. Inspect the method notes and column order before importing. Exports include results CSV, an SVG, text methods and JSON containing input and results. Reload a saved run to check numerical agreement within 1e-10 scaled by the greater of one and the new absolute value. This is a consistency check, not authentication or scientific validation. Treat saved files as data.
+
+## New methods
+
+| Studio fragment | Inputs and scope |
+|---|---|
+| #grm | Sample-centred VanRaden method 1 for complete diploid 0/1/2 dosages. A constant marker with all heterozygotes contributes to the denominator. |
+| #gblup | Intercept-only genomic BLUP using the same GRM, externally supplied heritability and a dot for missing phenotypes. Allele frequencies include all genotyped animals. No variance estimation, fixed covariates or automatic cross-validation. |
+| #pedigree | Tabular numerator matrix with founder relationships set to zero between individuals. Enter parents before offspring and zero for unknown parents. |
+| #gst | Single-locus descriptive differentiation with equal population weights and no finite sample correction. |
+| #strstats | One diploid microsatellite locus per calculation, complete genotypes only. PIC, observed and expected heterozygosity and descriptive heterozygote deficit. |
+| #parent | Known dam, candidate sire versus unrelated random sire. Supply the two offspring allele frequencies at each locus. The combined LR multiplies locus ratios. The final row reports the sum on the log10 scale as well. |
+| #volcano | Log2 effect, adjusted P and gene identifier from an existing analysis. RNA model fitting is outside this tool. |
+| #beta | Bray–Curtis on relative abundance profiles. |
+
+The original seven tools remain available for selection response, allele diversity, STR transmission checks, assembly summaries, expression filtering, community diversity and plotting. The matrix tools target small panels. GRM and GBLUP accept up to 200 animals and 2,000 markers. Pedigree accepts 400 animals. Beta diversity accepts 200 samples and 2,000 taxa. Check marker order, coding, population structure and phenotype adjustment independently. Do not use these exploratory results alone for parentage certification or breeding decisions.
+
+## Verification
+
+    node benchmarks/check.cjs
+    python -m pip install -r benchmarks/requirements.txt
+    python benchmarks/compare.py
+
+The Python program sends synthetic rows to the actual browser calculation functions through Node, then checks NumPy, SciPy, scikit-learn and explicit enumeration results. See [recorded output](benchmarks/results.txt). The seeded fixtures have no real animal identifiers. These are internal regression tests, not independent peer review. GBLUP prediction comparisons measure implementation agreement only.
+
+## Selected reading
+
+- [VanRaden, 2008. Efficient methods to compute genomic predictions](https://doi.org/10.3168/jds.2007-0980)
+- [Nei, 1973. Analysis of gene diversity in subdivided populations](https://doi.org/10.1073/pnas.70.12.3321)
+- [SciPy Bray–Curtis distance](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.distance.braycurtis.html)
+- [scikit-learn KernelRidge](https://scikit-learn.org/stable/modules/generated/sklearn.kernel_ridge.KernelRidge.html)
+
+## Citation and boundaries
+
+Use dist/suite.bib for this suite and record the tool, version, settings and date. GenomeLab is [independently maintained](https://github.com/sshil1/GenomeLab). Its archived [1.4.1 DOI](https://doi.org/10.5281/zenodo.25196404) does not identify this suite. AnimalPower and Helix Atlas are also separate. This repository excludes other projects' source trees, credentials, private records and hosting configuration.
+
+The implementation and benchmark scripts were developed with assistance from OpenAI ChatGPT/Codex. Review scientific assumptions before reuse.

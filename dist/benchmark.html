@@ -1,0 +1,22 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scientific benchmarks | Shil Bioinformatics Research Suite 2.1</title><link rel=icon href=mark.svg>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;color:#123247;background:#f4f8fa}header{background:#09273b;color:white}nav,main{width:min(920px,92%);margin:auto;padding:24px 0}nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}nav a:first-of-type{margin-right:auto;font-weight:700;text-decoration:none}a{color:inherit;text-underline-offset:4px}main a{color:#006c63}h1{font-size:clamp(2rem,5vw,3rem);line-height:1.1;letter-spacing:-.04em}h2{line-height:1.2;margin-top:36px}aside{border-left:4px solid #03776c;padding:14px 22px;background:#e2f4ef}div{overflow:auto}table{width:100%;background:white;border-collapse:collapse}td,th{padding:12px;text-align:right;border-bottom:1px solid #dbe4e8}td:first-child,th:first-child{text-align:left}th{background:#143d52;color:white}small{font-weight:700;letter-spacing:.08em;color:#00685c}code{white-space:nowrap}</style>
+<header><nav><img width=32 src=mark.svg alt=""><a href="./">Shil Bioinformatics</a><a href="studio.html#grm">Analysis studio</a><a href="https://github.com/sshil1/Shil-Bioinformatics-Research-Suite/tree/main/benchmarks">Test code ↗</a></nav></header>
+<main><small>RESEARCH SUITE 2.1 &nbsp; / &nbsp; REPRODUCIBILITY</small><h1>Scientific benchmarks</h1>
+<aside><b>6,976 numerical comparisons passed.</b> The largest absolute difference was 6.395 × 10⁻¹⁴. The acceptance tolerance was 10⁻⁸ per value.</aside>
+<p>We compared JavaScript results against separately written Python calculations on synthetic inputs. Counts below include individual matrix elements. They are not counts of animals, independent studies or clinical observations.</p>
+<div><table><thead><tr><th>Method</th><th>Values</th><th>Max. absolute difference</th></tr></thead><tbody>
+<tr><td><a href="studio.html#grm">Genomic matrix</a> · NumPy</td><td>2,010</td><td>5.551e−16</td></tr>
+<tr><td><a href="studio.html#gblup">GBLUP</a> · scikit-learn kernel ridge with GLS mean</td><td>594</td><td>6.395e−14</td></tr>
+<tr><td><a href="studio.html#pedigree">Pedigree</a> · inheritance path factorisation</td><td>2,076</td><td>0</td></tr>
+<tr><td><a href="studio.html#gst">Population differentiation</a> · NumPy</td><td>9</td><td>2.238e−16</td></tr>
+<tr><td><a href="studio.html#strstats">Microsatellite diversity</a> · allele pair enumeration</td><td>15</td><td>1.11e−16</td></tr>
+<tr><td><a href="studio.html#parent">Parentage</a> · Mendelian transmission enumeration</td><td>64</td><td>7.105e−15</td></tr>
+<tr><td><a href="studio.html#volcano">Volcano plot</a> · NumPy transform and selection</td><td>132</td><td>0</td></tr>
+<tr><td><a href="studio.html#beta">Bray–Curtis</a> · SciPy</td><td>2,010</td><td>2.776e−16</td></tr>
+<tr><td><a href="studio.html#community">Shannon entropy</a> · SciPy</td><td>66</td><td>2.665e−15</td></tr></tbody></table></div>
+<h2>What the tests establish</h2>
+<p>Seed 20261215 generated panels of 7, 19 and 40 animals with 18, 47 and 128 markers respectively. GBLUP used three animals with masked phenotypes per panel and heritabilities of 0.15, 0.40 and 0.80. The test compared predictions between implementations. It did not measure predictive accuracy against real phenotypes.</p>
+<p>Parentage checks enumerate compatible dam–offspring pairs at a two-allele locus and include a two-locus example. The simplified likelihood model requires reliable allele frequencies and independent loci. An inconsistency warrants review of genotypes and assumptions. This software cannot certify a pedigree.</p>
+<p>These are internal software checks. External replication, real-cohort validation and performance at breeding-program scale remain open. The tests here apply only to the suite. <a href="https://genomelab.shilbioinformatics.in/#validation">GenomeLab maintains its own evidence.</a></p>
+<h2>Repeat the checks</h2>
+<p>Download the <a href="https://github.com/sshil1/Shil-Bioinformatics-Research-Suite">suite repository</a>. Run <code>python benchmarks/compare.py</code> from the project root with Node 24.24.0, NumPy 2.3.5, SciPy 1.17.0 and scikit-learn 1.8.0. See the <a href="https://github.com/sshil1/Shil-Bioinformatics-Research-Suite/blob/main/benchmarks/results.txt">recorded output</a> or <a href="studio.html#checks">run eight core examples in your browser</a>.</p></main></html>
