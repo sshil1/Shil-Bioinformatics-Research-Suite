@@ -1,5 +1,5 @@
 'use strict'
-const el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v,version='Shil Bioinformatics Research Suite 2.1'
+const el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v,version='Shil Bioinformatics Research Suite 2.2'
 let k,rows,raw,example,ticket=0
 for(const [id,[name]] of Object.entries(lab))el('method').add(new Option(name,id))
 const escapeXML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -15,28 +15,47 @@ function plot(){
  }).join('')+'</svg>'
  txt('scope','First '+data.length+' numeric values in input order. Long labels are abbreviated. The CSV includes all rows.')
 }
-function invalidate(){ticket++;rows=null;el('output').hidden=true;txt('error','');txt('status','Run the analysis to update results.')}
+let active
+function invalidate(){active?.terminate();active=null;ticket++;rows=null;el('output').hidden=true;txt('error','');txt('status','Run the analysis to update results.')}
 function run(saved){
  invalidate()
  try{
  raw=el('raw').value
- const a=compute(k,raw)
+ if(['grm','gblup','pedigree'].includes(k)&&window.Worker&&location.protocol!=='file:'){
+  const seq=ticket
+  txt('status','Calculating locally… Edit the input to cancel.')
+  const job=active=new Worker('matrix-worker.js')
+  job.onmessage=({data})=>{
+   if(ticket!==seq)return
+   job.terminate();active=null
+   if(data.error){txt('error',data.error);txt('status','Check the input.');return}
+   lab[k][5]=data.header
+   display(data.result,saved)
+  }
+  job.onerror=()=>{if(ticket===seq){invalidate();txt('error','Worker failed. Reload the page or use the offline distribution.')}}
+  job.postMessage({method:k,input:raw})
+ }else display(compute(k,raw),saved)
+ }catch(e){txt('error',e.message);txt('status','Unable to calculate.')}
+}
+function display(a,saved){
+ try{
+ txt('status','Checking results…')
  if(saved)check(a.length===saved.results.length&&a.every((r,i)=>r.length===saved.results[i].length&&r.every((v,j)=>{const t=saved.results[i][j];return v===t||(typeof v==='number'&&typeof t==='number'&&Math.abs(v-t)<=1e-10*Math.max(1,Math.abs(v))) })),'Saved results differ from this calculation.')
  rows=a;example=raw.trim()===lab[k][3].trim()
  const t=el('table');t.replaceChildren()
  for(const [i,r] of [lab[k][5],...a.slice(0,100)].entries()){
- let tr=t.insertRow();for(const x of r){let cell=document.createElement(i?'td':'th');cell.textContent=fmt(x);tr.append(cell)}
+ let tr=t.insertRow();for(const x of r.slice(0,16)){let cell=document.createElement(i?'td':'th');cell.textContent=fmt(x);tr.append(cell)}
  }
- txt('status',(saved?'Replay matched. ':'')+(example?'Synthetic example · ':'')+a.length+' rows analysed.'+(a.length>100?' Showing the first 100.':''))
+ txt('status',(saved?'Replay matched. ':'')+(example?'Synthetic example · ':'')+a.length+' rows analysed.'+(a.length>100?' Showing the first 100 rows.':'')+(lab[k][5].length>16?' First 16 columns shown. Export CSV for the full matrix.':''))
  el('output').hidden=false;plot()
- }catch(e){txt('error',e.message)}
+ }catch(e){txt('error',e.message);txt('status','No verified result.')}
 }
 function init(id){
  k=Object.hasOwn(lab,id)?id:'breeding';el('method').value=k
  const [name,,hint,data,method]=lab[k];txt('heading',name);txt('notes',method);txt('hint',hint+' Use unquoted comma- or tab-separated rows without a header. Use unique labels.');el('raw').value=data;el('title').value=name;run()
 }
 function download(ext,data,type){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Shil-2.1-'+k+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Shil-2.2-'+k+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 el('method').onchange=e=>{history.replaceState(null,'','#'+e.target.value);init(e.target.value)}
 window.onhashchange=()=>init(location.hash.slice(1))
@@ -45,10 +64,10 @@ el('demo').onclick=()=>init(k);el('clear').onclick=()=>{el('raw').value='';inval
 for(const id of ['upload','replay'])el(id).onchange=async e=>{
  const f=e.target.files[0];if(!f)return;e.target.value='';invalidate();let seq=ticket
  try{
- check(f.size<=12000000,'File exceeds 12 MB.');let data=await f.text();if(seq!==ticket)return
+ check(f.size<=(id==='upload'?12000000:64000000),'Maximum input 12 MB or saved run 64 MB.');let data=await f.text();if(seq!==ticket)return
  if(id==='upload'){el('raw').value=data;run();return}
  const saved=JSON.parse(data)
- check((saved.version===version||saved.version===version.slice(0,-1)+'0'&&!Object.hasOwn(extended,saved.method))&&Object.hasOwn(lab,saved.method)&&typeof saved.input==='string'&&Array.isArray(saved.results),'Select a valid Suite 2.1 run.')
+ check((saved.version===version||saved.version===version.slice(0,-1)+'1'||saved.version===version.slice(0,-1)+'0'&&!Object.hasOwn(extended,saved.method))&&Object.hasOwn(lab,saved.method)&&typeof saved.input==='string'&&Array.isArray(saved.results),'Select a valid Suite 2.2 run.')
  history.replaceState(null,'','#'+saved.method);init(saved.method);el('raw').value=saved.input;el('title').value=String(saved.title||lab[k][0]).slice(0,52);run(saved)
  }catch(err){txt('error',err.message)}
 }

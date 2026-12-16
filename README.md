@@ -1,4 +1,4 @@
-# Shil Bioinformatics Research Suite 2.1
+# Shil Bioinformatics Research Suite 2.2
 
 [Open the portal](https://shilbioinformatics.in/) · [Analysis studio](https://shilbioinformatics.in/studio.html#grm) · [Benchmark report](https://shilbioinformatics.in/benchmark.html)
 
@@ -51,3 +51,16 @@ The Python program sends synthetic rows to the actual browser calculation functi
 Use dist/suite.bib for this suite and record the tool, version, settings and date. GenomeLab is [independently maintained](https://github.com/sshil1/GenomeLab). Its archived [1.4.1 DOI](https://doi.org/10.5281/zenodo.25196404) does not identify this suite. AnimalPower and Helix Atlas are also separate. This repository excludes other projects' source trees, credentials, private records and hosting configuration.
 
 The implementation and benchmark scripts were developed with assistance from OpenAI ChatGPT/Codex. Review scientific assumptions before reuse.
+
+## Reproduce the 2.2 livestock tests
+
+On Linux install Node 24, curl, R, ape, vegan and rrBLUP as detailed in .github/workflows/validate.yml. From the repository root, run the following after installing the Python dependencies above.
+
+    PYTHON_CHECK=1 bash benchmarks/reference.sh
+    node benchmarks/speed.cjs ../Shil-Bioinformatics-Research-Suite-2.1/dist
+
+The first command downloads three public inputs to temporary storage, verifies SHA-256 and runs the package comparison. The optional Python calculation uses the same R-exported input tables. The reported Python results used previously extracted matrices and the exact goat alignment. Logs are in benchmarks/livestock.txt and benchmarks/timings.txt. The second command takes the path to dist from the [v2.1 release](https://github.com/sshil1/Shil-Bioinformatics-Research-Suite/releases/tag/v2.1). Its [Zenodo DOI](https://doi.org/10.5281/zenodo.25249836) identifies 2.1 only.
+
+The cattle data in synbreedData have artificial phenotypes. We used only the genotype matrix and retained complete polymorphic markers. The microbov data in adegenet were prepared by Katayoun Moazami-Goudarzi and Denis Laloë. We used complete calls per locus and pooled all animals for uncorrected gene diversity. The Black Bengal goat alignment is from sshil1/bbg-mitogenome-numt. Only columns with unambiguous bases across all sequences enter the haplotype counts. Original data remain subject to their sources' terms. No raw cohorts are bundled.
+
+Row and column previews are capped at 100 and 16 respectively. CSV retains the complete output. Hosted large-matrix tools use a dedicated browser worker. File URLs fall back to synchronous calculation. Hardware, browser memory, input size and exports constrain interactive use. Test numerical agreement within 1e-8 absolute error. The speed test is a single-machine measurement of parsing and computation. No measured time includes rendering or downloading.

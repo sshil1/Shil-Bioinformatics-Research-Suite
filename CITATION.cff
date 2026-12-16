@@ -1,13 +1,12 @@
 cff-version: 1.2.0
 message: "Please cite this release of Shil Bioinformatics Research Suite."
-title: "Shil Bioinformatics Research Suite 2.1 — Livestock Genomics and Quantitative Genetics"
+title: "Shil Bioinformatics Research Suite 2.2 — Scientific Validation, Scalability and Publication Readiness"
 type: software
 authors:
   - family-names: Shil
     given-names: Sharadindu
     orcid: "https://orcid.org/0000-0002-6167-2244"
-version: "2.1"
+version: "2.2"
 license: MIT
-doi: "10.5281/zenodo.25249836"
 repository-code: "https://github.com/sshil1/Shil-Bioinformatics-Research-Suite"
 url: "https://shilbioinformatics.in/"

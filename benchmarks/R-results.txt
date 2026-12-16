@@ -1,0 +1,17 @@
+GitHub Actions log extract
+https://github.com/sshil1/Shil-Bioinformatics-Research-Suite/actions/runs/49698795823/job/153090666606
+Commit 7d9e6df5a0f09e8cd696d46b90b69aff06bc26db
+cattle.RData: OK
+microbov.rda: OK
+goat.nex: OK
+[1] "R version 4.3.3 (2024-02-29)"
+[1] "ape 5.7.1"
+[1] "vegan 2.6.4"
+[1] "rrBLUP 4.6.3"
+[1]  500 1786
+  retained haplotypes 
+      1179         16 
+grm 250000 5.329070518200751e-15
+strstats 60 5.551115123125783e-16
+community 4 4.085620730620576e-14
+beta 9 3.3306690738754696e-16
