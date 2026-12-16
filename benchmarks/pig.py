@@ -28,7 +28,7 @@ with z.open('FileS1/genotypes.txt') as g:
         if key.decode() in ph:
             vals=data.split(b',')
             assert len(vals)==width
-            geno[key.decode()]=[v if v in (0,1,2) else -1 for v in (float(vals[j]) if vals[j] not in (b'.',b'NA',b'') else -1 for j in idx)]
+            geno[key.decode()]=[int(v) if v in (0,1,2) else -1 for v in (float(vals[j]) if vals[j] not in (b'.',b'NA',b'') else -1 for j in idx)]
 ids=sorted(geno,key=lambda i:hashlib.sha256(('Shil23:'+i).encode()).digest())[:500]
 x=np.array([geno[i] for i in ids],float)
 y=np.array([ph[i] for i in ids])
