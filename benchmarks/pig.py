@@ -3,11 +3,13 @@ from pathlib import Path
 import urllib.request as web,zipfile,io,hashlib,os
 target=Path('FileS1.zip')
 if not target.exists():
-    url='https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3337471/supplementaryFiles'
-    with web.urlopen(url,timeout=150) as resp,zipfile.ZipFile(io.BytesIO(resp.read())) as outer:
-        print('Supplement inventory',outer.namelist()[:20])
-        name=next(x for x in outer.namelist() if x.lower().endswith('.zip'))
-        target.write_bytes(outer.read(name))
+    import xml.etree.ElementTree as ET
+    base='https://pmc-oa-opendata.s3.amazonaws.com/'
+    keys=[e.text for e in ET.fromstring(web.urlopen(base+'?list-type=2&prefix=PMC3337471.').read()).findall('.//{*}Key')]
+    print('Supplement inventory',keys[:25])
+    name=next(x for x in keys if x.lower().endswith('.zip'))
+    with web.urlopen(base+name,timeout=180) as resp:
+        target.write_bytes(resp.read())
 print('Supplement sha256',hashlib.sha256(target.read_bytes()).hexdigest())
 z=zipfile.ZipFile(target)
 for n in z.namelist():
