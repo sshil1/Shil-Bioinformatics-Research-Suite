@@ -1,6 +1,6 @@
 'use strict'
 const markers='A,0,1,0,2,1,0\nB,2,0,1,0,1,2\nC,1,1,2,0,0,2\nD,0,2,0,2,2,1\nE,2,1,2,1,0,0'
-const markerHint='Animal ID then complete 0/1/2 autosomal alternate allele dosages. Keep marker order fixed. Limit 200 animals and 2,000 markers.'
+const markerHint='Animal ID then complete 0/1/2 autosomal alternate allele dosages. Keep marker order fixed. Limit 500 animals and 10,000 markers.'
 const gnote='VanRaden method 1 uses sample allele frequencies across all animals. The denominator is twice the sum of p(1−p). Monomorphic markers contribute zero. Values are relative to this sample.'
 const extended={
  gst:['Population differentiation','Genetics','One population per row. Enter its name then allele counts for one shared locus in fixed order.','East,12,18,10\nWest,24,8,8\nNorth,6,20,4','Nei’s descriptive GST uses equally weighted population frequencies. HS is mean within-population expected heterozygosity and HT is the diversity of mean frequencies. No finite-sample correction.',['Locus','GST','HS','HT'],r=>{
@@ -11,7 +11,7 @@ const extended={
  }],
  grm:['Genomic relationship matrix','Breeding',markerHint,markers,gnote,[],r=>matrix('grm',r,genomic(r))],
  gblup:['Genomic prediction · GBLUP','Breeding','ID, phenotype (dot for unobserved), heritability (same value in every row), then dosages. '+markerHint.slice(15).replace('complete','Complete'),markers.split('\n').map((s,i)=>s.replace(',',','+[18,12,14,21,'.'][i]+',0.4,')).join('\n'),gnote+' An intercept-only GBLUP estimates the mean by GLS and solves with λ = (1−h²)/h². Supply pre-adjusted phenotypes and an external heritability. Use held-out animals for validation. Predictions are exploratory.',['Animal','GEBV','Mean + GEBV','Intercept','Role'],predict],
- pedigree:['Pedigree and inbreeding','Breeding','ID, sire ID, dam ID. Use 0 for unknown parents. List parents before progeny. Up to 400 animals.','A,0,0\nB,0,0\nC,A,B\nD,A,B\nE,C,D','Tabular additive relationship matrix with unrelated, non-inbred founders. Inbreeding F equals half the parental relationship. Unknown parents contribute zero relatedness. The last columns contain the full A matrix.',[],pedigree],
+ pedigree:['Pedigree and inbreeding','Breeding','ID, sire ID, dam ID. Use 0 for unknown parents. List parents before progeny. Up to 1,000 animals.','A,0,0\nB,0,0\nC,A,B\nD,A,B\nE,C,D','Tabular additive relationship matrix with unrelated, non-inbred founders. Inbreeding F equals half the parental relationship. Unknown parents contribute zero relatedness. The last columns contain the full A matrix.',[],pedigree],
  strstats:['Microsatellite diversity','Genetics','One locus per analysis. Enter animal ID and two binned allele labels. Exclude missing genotypes.','A,114,116\nB,116,116\nC,114,118\nD,116,118','Allele frequencies use all called copies. Ho is the heterozygote fraction. He uses 1 − Σp². PIC subtracts the pairwise ambiguity term 2Σᵢ<ⱼ pᵢ²pⱼ². F is the descriptive deficit 1 − Ho/He.',['Locus','PIC','Ho','He','F','Alleles'],r=>{
  let counts=new Map(),h=0
  for(const [,a,b] of r){check(b&&validAlleles([a,b]),'Provide two complete alleles.');h+=a!==b;for(const x of [a,b])counts.set(x,(counts.get(x)||0)+1)}
@@ -29,7 +29,7 @@ const extended={
 Object.assign(lab,extended)
 function compute(k,text){
  if(!Object.hasOwn(extended,k))return basicCompute(k,text)
- check(text.trim()&&text.length<=2000000,'Supply up to two million characters.')
+ check(text.trim()&&text.length<=12000000,'Supply up to twelve million characters.')
  const seen=new Set(),r=text.trim().split(/\r?\n/).map(s=>s.split(/[,\t]/).map(v=>v.trim()))
  check(r.length<=10000,'Use at most 10,000 rows.')
  const width=({strstats:3,volcano:3,parent:9,pedigree:3})[k]||r[0].length
@@ -42,12 +42,27 @@ function compute(k,text){
 function matrix(k,r,m){lab[k][5]=['ID',...r.map(a=>a[0])];return m.map((v,i)=>[r[i][0],...v])}
 const dot=(a,b)=>sum(a.map((x,i)=>x*b[i]))
 function genomic(r){
- check(r.length>=2&&r.length<=200&&r[0].length<=2001,'Use 2–200 animals and at most 2,000 SNPs.')
- const g=r.map(a=>numbers(a.slice(1),true));check(g.every(a=>a.every(x=>x<=2)),'Dosages must be 0, 1 or 2.')
- const m=g[0].map((_,i)=>sum(g.map(a=>a[i]))/g.length),s=sum(m.map(x=>x*(1-x/2)))
+ check(r.length>=2&&r.length<=500&&r[0].length<=10001,'Use 2–500 animals and at most 10,000 SNPs.')
+ const n=r.length,l=r[0].length-1,m=new Float64Array(l)
+ const z=r.map(row=>{
+ const a=new Float64Array(l)
+ for(let j=0;j<l;j++){
+ const v=row[j+1];check(v==='0'||v==='1'||v==='2','Dosages must be 0, 1 or 2.')
+ a[j]=Number(v);m[j]+=a[j]
+ }
+ return a
+ })
+ let s=0
+ for(let j=0;j<l;j++){m[j]/=n;s+=m[j]*(1-m[j]/2)}
  check(s>0,'At least one SNP must segregate.')
- const z=g.map(a=>a.map((v,i)=>v-m[i]))
- return z.map(a=>z.map(b=>dot(a,b)/s))
+ for(const a of z)for(let j=0;j<l;j++)a[j]-=m[j]
+ const out=Array.from({length:n},()=>Array(n))
+ for(let i=0;i<n;i++)for(let j=0;j<=i;j++){
+ const a=z[i],b=z[j];let value=0
+ for(let t=0;t<l;t++)value+=a[t]*b[t]
+ out[i][j]=out[j][i]=value/s
+ }
+ return out
 }
 function predict(r){
  check(r[0].length>=4,'Include phenotype, heritability and SNPs.')
@@ -64,7 +79,7 @@ function predict(r){
  return r.map(([id,y],i)=>{const b=dot(ix.map(j=>g[i][j]),u);return [id,b,mu+b,mu,y==='.'?'Prediction':'Training']})
 }
 function pedigree(r){
- check(r.length<=400,'Limit 400 animals.')
+ check(r.length<=1000,'Limit 1,000 animals.')
  const ids=new Map(),a=r.map(()=>r.map(()=>0))
  r.forEach(([id,s,d],i)=>{
  check(id!=='0'&&(s==='0'||ids.has(s))&&(d==='0'||ids.has(d))&&(s!==d||s==='0'),'Check the parent order or IDs for '+id+'.')

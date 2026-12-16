@@ -1,0 +1,31 @@
+name: Livestock validation
+on:
+  push:
+    paths:
+      - 'benchmarks/**'
+      - 'dist/genetics.js'
+      - 'dist/methods.js'
+      - '.github/workflows/validate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  crosscheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install R and reference packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-vegan r-cran-ape r-cran-mass
+          curl -fsSL --retry 3 https://codeload.github.com/cran/rrBLUP/tar.gz/35709746f534a8961753f565cce81663b3f39fc3 -o /tmp/rrBLUP.tar.gz
+          mkdir -p ~/Rlibs
+          R CMD INSTALL -l ~/Rlibs /tmp/rrBLUP.tar.gz
+      - name: Compare browser code with R
+        run: |
+          export R_LIBS_USER=~/Rlibs
+          node benchmarks/check.cjs
+          bash benchmarks/reference.sh
