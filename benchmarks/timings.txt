@@ -1,0 +1,5 @@
+v24.24.0 linux x64 AMD EPYC 7763 64-Core Processor
+GRM 200 x 2000 ms, one warm-up per version, alternating order
+2.1 561 598 521 535 627 519 545 median 545
+2.2 101 91 84 85 121 94 94 median 94 max delta 0
+2.2 GRM 500 x 10000 ms 1941 process peak RSS KiB 309524

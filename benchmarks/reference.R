@@ -6,6 +6,7 @@ load("cattle.RData")
 x=cattle$geno
 stopifnot(all(dim(x)==c(500,7250)),all(is.na(x)|x%in%c("AA","AB","BB")))
 g=matrix(match(x,c("AA","AB","BB"))-1,nrow(x))
+write.table(g,"cow.tsv",sep="\t",quote=FALSE,row.names=FALSE,na=".")
 g=g[,colSums(is.na(g))==0]
 g=g[,colMeans(g)>0 & colMeans(g)<2,drop=FALSE]
 print(dim(g))
@@ -13,6 +14,7 @@ out(cbind(seq_len(nrow(g)),g),"grm.csv")
 out(rrBLUP::A.mat(g-1),"grm.ref")
 load("microbov.rda")
 a=attr(microbov,"tab");loc=attr(microbov,"loc.fac")
+write.table(a,"micro.tsv",sep="\t",quote=FALSE,row.names=FALSE,na=".")
 stopifnot(nrow(a)==704,length(unique(loc))==30)
 for(i in seq_along(unique(loc))){
  z=a[,loc==unique(loc)[i],drop=FALSE]
