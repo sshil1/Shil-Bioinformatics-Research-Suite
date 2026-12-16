@@ -1,0 +1,4 @@
+AMD EPYC 7763 64-Core Processor linux v24.24.0
+100 1000 [ 123, 161, 185 ] median ms 161 cumulative RSS KiB 72164
+250 2000 [ 856, 956, 1026 ] median ms 956 cumulative RSS KiB 97516
+500 10000 [ 12320, 12456, 14258 ] median ms 12456 cumulative RSS KiB 337072

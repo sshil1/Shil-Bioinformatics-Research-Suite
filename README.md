@@ -1,4 +1,4 @@
-# Shil Bioinformatics Research Suite 2.2
+# Shil Bioinformatics Research Suite 2.3
 
 [Open the portal](https://shilbioinformatics.in/) · [Analysis studio](https://shilbioinformatics.in/studio.html#grm) · [Benchmark report](https://shilbioinformatics.in/benchmark.html)
 
@@ -66,3 +66,9 @@ The cattle data in synbreedData have artificial phenotypes. We used only the gen
 Row and column previews are capped at 100 and 16 respectively. CSV retains the complete output. Hosted large-matrix tools use a dedicated browser worker. File URLs fall back to synchronous calculation. Hardware, browser memory, input size and exports constrain interactive use. Test numerical agreement within 1e-8 absolute error. The speed test is a single-machine measurement of parsing and computation. No measured time includes rendering or downloading.
 
 **Documentation correction for the v2.2 tag.** The original tagged README retained the 2.1 limits in one paragraph. The studio and code enforce the 2.2 limits listed here. Only the genomic relationship calculation was timed at the largest supported SNP dimensions.
+
+## Version 2.3
+
+[Validate predictions](https://shilbioinformatics.in/prediction.html) extends the existing GBLUP workbench. The 15-tool catalogue is frozen. Use one record per line without headers. Supply animal ID, grouping label, measured phenotype and aligned SNP dosages (0, 1, 2 or a dot). Use family identifiers for grouped folds, four-digit years for a latest-year holdout or TRAIN and TEST for an external panel. Up to 500 animals and 10,000 SNPs are accepted within 12 MB. This validation mode requires observed outcomes in both sets. For unphenotyped candidates use the original studio.
+
+The dedicated validator centres and filters within training data. Its Cholesky solver fits an intercept with the variance ratio (1 − h²)/h². The original exploratory studio still uses full-panel centring. Do not substitute the latter for held-out evaluation. CSV, JSON and SVG exports plus print-to-PDF are available. [Replication instructions](REPLICATION.md) cover data provenance, expected values and limitations. The [previous Zenodo DOI](https://doi.org/10.5281/zenodo.25265070) belongs to 2.2.

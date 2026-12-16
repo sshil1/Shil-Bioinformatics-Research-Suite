@@ -1,5 +1,5 @@
 'use strict'
-const el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v,version='Shil Bioinformatics Research Suite 2.2'
+const el=id=>document.getElementById(id),txt=(id,v)=>el(id).textContent=v,version='Shil Bioinformatics Research Suite 2.3'
 let k,rows,raw,example,ticket=0
 for(const [id,[name]] of Object.entries(lab))el('method').add(new Option(name,id))
 const escapeXML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -51,11 +51,12 @@ function display(a,saved){
  }catch(e){txt('error',e.message);txt('status','No verified result.')}
 }
 function init(id){
+ el('cvlink').hidden=id!=='gblup'
  k=Object.hasOwn(lab,id)?id:'breeding';el('method').value=k
  const [name,,hint,data,method]=lab[k];txt('heading',name);txt('notes',method);txt('hint',hint+' Use unquoted comma- or tab-separated rows without a header. Use unique labels.');el('raw').value=data;el('title').value=name;run()
 }
 function download(ext,data,type){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Shil-2.2-'+k+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download='Shil-2.3-'+k+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 el('method').onchange=e=>{history.replaceState(null,'','#'+e.target.value);init(e.target.value)}
 window.onhashchange=()=>init(location.hash.slice(1))
@@ -67,7 +68,7 @@ for(const id of ['upload','replay'])el(id).onchange=async e=>{
  check(f.size<=(id==='upload'?12000000:64000000),'Maximum input 12 MB or saved run 64 MB.');let data=await f.text();if(seq!==ticket)return
  if(id==='upload'){el('raw').value=data;run();return}
  const saved=JSON.parse(data)
- check((saved.version===version||saved.version===version.slice(0,-1)+'1'||saved.version===version.slice(0,-1)+'0'&&!Object.hasOwn(extended,saved.method))&&Object.hasOwn(lab,saved.method)&&typeof saved.input==='string'&&Array.isArray(saved.results),'Select a valid Suite 2.2 run.')
+ check((saved.version===version||saved.version===version.slice(0,-1)+'2'||saved.version===version.slice(0,-1)+'1'||saved.version===version.slice(0,-1)+'0'&&!Object.hasOwn(extended,saved.method))&&Object.hasOwn(lab,saved.method)&&typeof saved.input==='string'&&Array.isArray(saved.results),'Select a valid Suite 2.3 run.')
  history.replaceState(null,'','#'+saved.method);init(saved.method);el('raw').value=saved.input;el('title').value=String(saved.title||lab[k][0]).slice(0,52);run(saved)
  }catch(err){txt('error',err.message)}
 }
