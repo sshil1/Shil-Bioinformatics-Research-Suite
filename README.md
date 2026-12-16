@@ -29,7 +29,7 @@ Each tool loads synthetic data. Replace it with unquoted CSV or TSV without a he
 | #volcano | Log2 effect, adjusted P and gene identifier from an existing analysis. RNA model fitting is outside this tool. |
 | #beta | Bray–Curtis on relative abundance profiles. |
 
-The original seven tools remain available for selection response, allele diversity, STR transmission checks, assembly summaries, expression filtering, community diversity and plotting. The matrix tools target small panels. GRM and GBLUP accept up to 200 animals and 2,000 markers. Pedigree accepts 400 animals. Beta diversity accepts 200 samples and 2,000 taxa. Check marker order, coding, population structure and phenotype adjustment independently. Do not use these exploratory results alone for parentage certification or breeding decisions.
+The original seven tools remain available for selection response, allele diversity, STR transmission checks, assembly summaries, expression filtering, community diversity and plotting. The matrix tools target small panels. GRM and GBLUP accept up to 500 animals and 10,000 markers subject to the input size limit. Pedigree accepts 1,000 animals. Beta diversity accepts 200 samples and 2,000 taxa. Check marker order, coding, population structure and phenotype adjustment independently. Do not use these exploratory results alone for parentage certification or breeding decisions.
 
 ## Verification
 
@@ -64,3 +64,5 @@ The first command downloads three public inputs to temporary storage, verifies S
 The cattle data in synbreedData have artificial phenotypes. We used only the genotype matrix and retained complete polymorphic markers. The microbov data in adegenet were prepared by Katayoun Moazami-Goudarzi and Denis Laloë. We used complete calls per locus and pooled all animals for uncorrected gene diversity. The Black Bengal goat alignment is from sshil1/bbg-mitogenome-numt. Only columns with unambiguous bases across all sequences enter the haplotype counts. Original data remain subject to their sources' terms. No raw cohorts are bundled.
 
 Row and column previews are capped at 100 and 16 respectively. CSV retains the complete output. Hosted large-matrix tools use a dedicated browser worker. File URLs fall back to synchronous calculation. Hardware, browser memory, input size and exports constrain interactive use. Test numerical agreement within 1e-8 absolute error. The speed test is a single-machine measurement of parsing and computation. No measured time includes rendering or downloading.
+
+**Documentation correction for the v2.2 tag.** The original tagged README retained the 2.1 limits in one paragraph. The studio and code enforce the 2.2 limits listed here. Only the genomic relationship calculation was timed at the largest supported SNP dimensions.
