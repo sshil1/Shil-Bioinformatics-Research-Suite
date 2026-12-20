@@ -1,0 +1,23 @@
+name: AnimalPower numerical replication
+on:
+  push:
+    branches: [replication/animalpower-1.4.1-20261220]
+    paths: [.github/workflows/animalpower-replication.yml]
+permissions: {}
+jobs:
+  replication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.0'
+      - name: Recompute grid and simulations
+        run: |
+          curl --retry 3 -fsSL https://shilbioinformatics.in/AnimalPower_1.4.1_Numerical_Supplement.zip -o supplement.zip
+          echo '1883cde4cd0d99af3069c4096d75c29d145808e02a0f1108a43df510fd83d5aa  supplement.zip' | sha256sum -c -
+          unzip -q supplement.zip
+          sha256sum -c SHA256SUMS
+          Rscript --vanilla replicate.R
+          sha256sum replication.csv simulation.csv
+          Rscript -e 'v=read.csv("replication.csv");stopifnot(nrow(v)==11520,max(v$error)<1e-9);print(max(v$error),digits=16)'
